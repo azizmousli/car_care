@@ -1,22 +1,28 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "projet_flutter",
+            "name": "Car Care (normal)",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "projet_flutter (profile mode)",
+            "name": "Car Care DEV (menu des modules + données de test)",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--dart-define=START_ROUTE=/modules",
+                "--dart-define=SEED_DEV_DATA=true"
+            ]
+        },
+        {
+            "name": "Car Care (profile mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "projet_flutter (release mode)",
+            "name": "Car Care (release mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"
