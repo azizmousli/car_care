@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/auth_repository.dart';
 import '../theme/app_colors.dart';
 import '../widgets/auth_header.dart';
+import 'login_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -29,8 +30,9 @@ class _SignupScreenState extends State<SignupScreen> {
   final _firstNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _seriesController = TextEditingController();
+  final _brandController = TextEditingController();
   final _mileageController = TextEditingController();
+  final _yearController = TextEditingController();
   String? _vehicleType;
   bool _obscurePassword = true;
   bool _submitting = false;
@@ -42,8 +44,9 @@ class _SignupScreenState extends State<SignupScreen> {
     _firstNameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _seriesController.dispose();
+    _brandController.dispose();
     _mileageController.dispose();
+    _yearController.dispose();
     super.dispose();
   }
 
@@ -61,7 +64,8 @@ class _SignupScreenState extends State<SignupScreen> {
       email: _emailController.text,
       password: _passwordController.text,
       vehicleType: _vehicleType!,
-      vehicleSeries: _seriesController.text,
+      vehicleBrand: _brandController.text,
+      vehicleYear: int.parse(_yearController.text.trim()),
       mileage: int.parse(_mileageController.text.trim()),
     );
     if (!mounted) {
@@ -74,7 +78,17 @@ class _SignupScreenState extends State<SignupScreen> {
       });
       return;
     }
-    Navigator.of(context).pushNamedAndRemoveUntil('/accueil', (route) => false);
+    final email = _emailController.text.trim();
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop(email);
+      return;
+    }
+    navigator.pushNamedAndRemoveUntil(
+      LoginScreen.routeName,
+      (route) => false,
+      arguments: email,
+    );
   }
 
   @override
@@ -216,15 +230,15 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                           const SizedBox(height: 14),
                           AuthTextField(
-                            fieldKey: const Key('signup-serie'),
-                            controller: _seriesController,
-                            label: 'Série du véhicule',
-                            hint: 'Ex. 308, Clio, Golf',
-                            icon: Icons.confirmation_number_outlined,
+                            fieldKey: const Key('signup-marque'),
+                            controller: _brandController,
+                            label: 'Marque du véhicule',
+                            hint: 'Ex. Peugeot, Renault, Toyota',
+                            icon: Icons.directions_car_outlined,
                             textInputAction: TextInputAction.next,
                             validator: (value) {
                               if ((value ?? '').trim().length < 2) {
-                                return 'Indiquez la série du véhicule.';
+                                return 'Indiquez la marque du véhicule.';
                               }
                               return null;
                             },
@@ -237,7 +251,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             hint: 'Ex. 45000',
                             icon: Icons.speed_rounded,
                             keyboardType: TextInputType.number,
-                            textInputAction: TextInputAction.done,
+                            textInputAction: TextInputAction.next,
                             suffix: const Padding(
                               padding: EdgeInsets.only(right: 14),
                               child: Text(
@@ -252,6 +266,24 @@ class _SignupScreenState extends State<SignupScreen> {
                               final mileage = int.tryParse((value ?? '').trim());
                               if (mileage == null || mileage < 0) {
                                 return 'Indiquez un kilométrage valide.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          AuthTextField(
+                            fieldKey: const Key('signup-annee'),
+                            controller: _yearController,
+                            label: 'Année du véhicule',
+                            hint: 'Ex. 2018',
+                            icon: Icons.calendar_today_outlined,
+                            keyboardType: TextInputType.number,
+                            textInputAction: TextInputAction.done,
+                            validator: (value) {
+                              final year = int.tryParse((value ?? '').trim());
+                              final maxYear = DateTime.now().year;
+                              if (year == null || year < 1950 || year > maxYear) {
+                                return 'Indiquez une année entre 1950 et $maxYear.';
                               }
                               return null;
                             },
