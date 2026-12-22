@@ -87,8 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 _BrandPage(),
                 _FeaturePage(
                   title: 'Suivez l\'entretien\nde votre véhicule',
-                  subtitle:
-                      'Rappels, échéances et historique des entretiens.',
+                  subtitle: 'Rappels, échéances et historique des entretiens.',
                   art: MaintenanceArt(),
                 ),
                 _FeaturePage(
@@ -151,47 +150,51 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
-                  child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PageDots(
-                      count: _pageCount,
-                      index: _index,
-                      onDark: _onDark,
-                      onSelect: _goTo,
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor:
-                              _onDark ? Colors.white : AppColors.blue,
-                          foregroundColor:
-                              _onDark ? AppColors.navy : Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PageDots(
+                          count: _pageCount,
+                          index: _index,
+                          onDark: _onDark,
+                          onSelect: _goTo,
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: _onDark
+                                  ? Colors.white
+                                  : AppColors.blue,
+                              foregroundColor: _onDark
+                                  ? AppColors.navy
+                                  : Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            onPressed: _next,
+                            child: Text(
+                              _index == _pageCount - 1
+                                  ? 'Commencer'
+                                  : 'Suivant',
+                            ),
                           ),
                         ),
-                        onPressed: _next,
-                        child: Text(
-                          _index == _pageCount - 1 ? 'Commencer' : 'Suivant',
-                        ),
-                      ),
+                        const SizedBox(height: 12),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                  ],
+                  ),
                 ),
-                ),
-              ),
               ),
             ),
           ],
@@ -211,11 +214,7 @@ class _BrandPage extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF14356E),
-            Color(0xFF071633),
-            Color(0xFF050E22),
-          ],
+          colors: [Color(0xFF14356E), Color(0xFF071633), Color(0xFF050E22)],
         ),
       ),
       child: CustomPaint(

@@ -11,7 +11,5 @@ final drivingModule = FeatureModule(
   title: 'Conduite et météo',
   icon: Icons.speed_rounded,
   entryRoute: DrivingHomeScreen.routeName,
-  routes: {
-    DrivingHomeScreen.routeName: (context) => const DrivingHomeScreen(),
-  },
+  routes: {DrivingHomeScreen.routeName: (context) => const DrivingHomeScreen()},
 );

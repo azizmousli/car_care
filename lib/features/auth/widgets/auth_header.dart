@@ -136,7 +136,10 @@ class PrimaryButton extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           onPressed: onPressed,
           child: child,
@@ -194,7 +197,10 @@ class AuthTextField extends StatelessWidget {
         fillColor: const Color(0xFFF8FBFE),
         labelStyle: const TextStyle(color: AppColors.muted),
         hintStyle: const TextStyle(color: Color(0xFFB7C5D6)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: Color(0xFFE1EAF3)),

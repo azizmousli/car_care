@@ -37,8 +37,8 @@ class PageDots extends StatelessWidget {
                 color: active
                     ? (onDark ? const Color(0xFF6AABFF) : AppColors.blue)
                     : (onDark
-                        ? Colors.white.withValues(alpha: 0.28)
-                        : const Color(0xFFD3E0EE)),
+                          ? Colors.white.withValues(alpha: 0.28)
+                          : const Color(0xFFD3E0EE)),
               ),
             ),
           ),

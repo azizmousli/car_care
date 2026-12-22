@@ -168,7 +168,9 @@ class _SignupScreenState extends State<SignupScreen> {
                             textInputAction: TextInputAction.next,
                             validator: (value) {
                               final email = value?.trim() ?? '';
-                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+                              if (!RegExp(
+                                r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                              ).hasMatch(email)) {
                                 return 'Entrez une adresse email valide.';
                               }
                               return null;
@@ -185,7 +187,9 @@ class _SignupScreenState extends State<SignupScreen> {
                             textInputAction: TextInputAction.next,
                             suffix: IconButton(
                               onPressed: () {
-                                setState(() => _obscurePassword = !_obscurePassword);
+                                setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                );
                               },
                               icon: Icon(
                                 _obscurePassword
@@ -218,9 +222,13 @@ class _SignupScreenState extends State<SignupScreen> {
                             hint: const Text('Choisir un type'),
                             items: [
                               for (final type in _vehicleTypes)
-                                DropdownMenuItem(value: type, child: Text(type)),
+                                DropdownMenuItem(
+                                  value: type,
+                                  child: Text(type),
+                                ),
                             ],
-                            onChanged: (value) => setState(() => _vehicleType = value),
+                            onChanged: (value) =>
+                                setState(() => _vehicleType = value),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'Choisissez un type de véhicule.';
@@ -263,7 +271,9 @@ class _SignupScreenState extends State<SignupScreen> {
                               ),
                             ),
                             validator: (value) {
-                              final mileage = int.tryParse((value ?? '').trim());
+                              final mileage = int.tryParse(
+                                (value ?? '').trim(),
+                              );
                               if (mileage == null || mileage < 0) {
                                 return 'Indiquez un kilométrage valide.';
                               }
@@ -282,7 +292,9 @@ class _SignupScreenState extends State<SignupScreen> {
                             validator: (value) {
                               final year = int.tryParse((value ?? '').trim());
                               final maxYear = DateTime.now().year;
-                              if (year == null || year < 1950 || year > maxYear) {
+                              if (year == null ||
+                                  year < 1950 ||
+                                  year > maxYear) {
                                 return 'Indiquez une année entre 1950 et $maxYear.';
                               }
                               return null;
@@ -301,7 +313,9 @@ class _SignupScreenState extends State<SignupScreen> {
                           ],
                           const SizedBox(height: 22),
                           PrimaryButton(
-                            label: _submitting ? 'Création...' : 'Créer mon compte',
+                            label: _submitting
+                                ? 'Création...'
+                                : 'Créer mon compte',
                             onPressed: _submitting ? null : _signup,
                           ),
                           const SizedBox(height: 8),

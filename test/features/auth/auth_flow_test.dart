@@ -52,7 +52,10 @@ void main() {
 
     expect(find.text('Se connecter'), findsOneWidget);
     expect(find.text('Rester connecté'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('login-email')), 'ada@carcare.fr');
+    await tester.enterText(
+      find.byKey(const Key('login-email')),
+      'ada@carcare.fr',
+    );
     await tester.enterText(find.byKey(const Key('login-password')), 'secret1');
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
@@ -102,7 +105,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('l\'inscription ramène à la connexion', (WidgetTester tester) async {
+  testWidgets('l\'inscription ramène à la connexion', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -121,7 +126,10 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('signup-nom')), 'Martin');
     await tester.enterText(find.byKey(const Key('signup-prenom')), 'Léa');
-    await tester.enterText(find.byKey(const Key('signup-email')), 'lea@carcare.fr');
+    await tester.enterText(
+      find.byKey(const Key('signup-email')),
+      'lea@carcare.fr',
+    );
     await tester.enterText(find.byKey(const Key('signup-password')), 'secret1');
     await tester.ensureVisible(find.byKey(const Key('signup-type')));
     await tester.tap(find.byKey(const Key('signup-type')));
@@ -136,7 +144,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Connexion'), findsOneWidget);
-    expect(find.text('Compte créé. Connectez-vous avec vos identifiants.'), findsOneWidget);
+    expect(
+      find.text('Compte créé. Connectez-vous avec vos identifiants.'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
 
     await tester.enterText(find.byKey(const Key('login-password')), 'secret1');

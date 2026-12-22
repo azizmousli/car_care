@@ -138,7 +138,11 @@ class _SentMessage extends StatelessWidget {
             color: Color(0xFFE5F8EE),
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.mark_email_read_outlined, color: AppColors.green, size: 36),
+          child: const Icon(
+            Icons.mark_email_read_outlined,
+            color: AppColors.green,
+            size: 36,
+          ),
         ),
         const SizedBox(height: 18),
         const Text(

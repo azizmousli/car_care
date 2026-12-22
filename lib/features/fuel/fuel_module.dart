@@ -11,7 +11,5 @@ final fuelModule = FeatureModule(
   title: 'Carburant et dépenses',
   icon: Icons.local_gas_station_rounded,
   entryRoute: FuelHomeScreen.routeName,
-  routes: {
-    FuelHomeScreen.routeName: (context) => const FuelHomeScreen(),
-  },
+  routes: {FuelHomeScreen.routeName: (context) => const FuelHomeScreen()},
 );

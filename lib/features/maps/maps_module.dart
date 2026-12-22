@@ -11,7 +11,5 @@ final mapsModule = FeatureModule(
   title: 'Garages et carte',
   icon: Icons.map_rounded,
   entryRoute: MapsHomeScreen.routeName,
-  routes: {
-    MapsHomeScreen.routeName: (context) => const MapsHomeScreen(),
-  },
+  routes: {MapsHomeScreen.routeName: (context) => const MapsHomeScreen()},
 );

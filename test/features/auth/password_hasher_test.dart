@@ -7,9 +7,13 @@ void main() {
     final firstSalt = PasswordHasher.newSalt();
     final secondSalt = PasswordHasher.newSalt();
 
-    expect(PasswordHasher.hash(password, firstSalt), PasswordHasher.hash(password, firstSalt));
     expect(
-      PasswordHasher.hash(password, firstSalt) == PasswordHasher.hash(password, secondSalt),
+      PasswordHasher.hash(password, firstSalt),
+      PasswordHasher.hash(password, firstSalt),
+    );
+    expect(
+      PasswordHasher.hash(password, firstSalt) ==
+          PasswordHasher.hash(password, secondSalt),
       isFalse,
     );
   });

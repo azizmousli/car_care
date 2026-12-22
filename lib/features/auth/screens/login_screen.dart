@@ -114,10 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted || accepted != true) {
       return;
     }
-    Navigator.of(context).pushReplacementNamed(
-      '/accueil',
-      arguments: user,
-    );
+    Navigator.of(context).pushReplacementNamed('/accueil', arguments: user);
   }
 
   @override
@@ -150,190 +147,210 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
                     child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AuthTextField(
-                        fieldKey: const Key('login-email'),
-                        controller: _emailController,
-                        label: 'Email',
-                        hint: 'nom@email.com',
-                        icon: Icons.mail_outline_rounded,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        validator: (value) {
-                          final email = value?.trim() ?? '';
-                          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-                            return 'Entrez une adresse email valide.';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      AuthTextField(
-                        fieldKey: const Key('login-password'),
-                        controller: _passwordController,
-                        label: 'Mot de passe',
-                        hint: 'Votre mot de passe',
-                        icon: Icons.lock_outline_rounded,
-                        obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.done,
-                        suffix: IconButton(
-                          onPressed: () {
-                            setState(() => _obscurePassword = !_obscurePassword);
-                          },
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                        validator: (value) {
-                          if ((value ?? '').length < 6) {
-                            return 'Le mot de passe doit contenir au moins 6 caractères.';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: Checkbox(
-                              value: _rememberMe,
-                              activeColor: AppColors.blue,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              onChanged: (value) {
-                                setState(() => _rememberMe = value ?? false);
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Rester connecté',
-                              style: TextStyle(
-                                color: AppColors.navy,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          onPressed: () {
-                            Navigator.of(context).pushNamed(
-                              ForgotPasswordScreen.routeName,
-                            );
-                          },
-                          child: const Text('Mot de passe oublié'),
-                        ),
-                      ),
-                      if (_error != null) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          _error!,
-                          style: const TextStyle(
-                            color: AppColors.red,
-                            fontWeight: FontWeight.w600,
-                            height: 1.3,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 18),
-                      PrimaryButton(
-                        label: _submitting ? 'Connexion...' : 'Se connecter',
-                        onPressed: _submitting ? null : _login,
-                      ),
-                      const SizedBox(height: 18),
-                      const Row(
-                        children: [
-                          Expanded(child: Divider(color: Color(0xFFD5E2F0))),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              'ou',
-                              style: TextStyle(
-                                color: AppColors.muted,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          Expanded(child: Divider(color: Color(0xFFD5E2F0))),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      SizedBox(
-                        height: 54,
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.blueSoft,
-                            foregroundColor: AppColors.navy,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          onPressed: _loginWithFingerprint,
-                          icon: const Icon(Icons.fingerprint, color: AppColors.blue, size: 26),
-                          label: const Text('Connexion par empreinte'),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          const Text(
-                            'Pas encore de compte ?',
-                            style: TextStyle(
-                              color: AppColors.muted,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () async {
-                              final created = await Navigator.of(context).pushNamed(
-                                SignupScreen.routeName,
-                              );
-                              if (!mounted || created is! String || created.isEmpty) {
-                                return;
+                          AuthTextField(
+                            fieldKey: const Key('login-email'),
+                            controller: _emailController,
+                            label: 'Email',
+                            hint: 'nom@email.com',
+                            icon: Icons.mail_outline_rounded,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            validator: (value) {
+                              final email = value?.trim() ?? '';
+                              if (!RegExp(
+                                r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                              ).hasMatch(email)) {
+                                return 'Entrez une adresse email valide.';
                               }
-                              setState(() {
-                                _emailController.text = created;
-                                _error = null;
-                              });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Compte créé. Connectez-vous avec vos identifiants.',
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          AuthTextField(
+                            fieldKey: const Key('login-password'),
+                            controller: _passwordController,
+                            label: 'Mot de passe',
+                            hint: 'Votre mot de passe',
+                            icon: Icons.lock_outline_rounded,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            suffix: IconButton(
+                              onPressed: () {
+                                setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                );
+                              },
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                            validator: (value) {
+                              if ((value ?? '').length < 6) {
+                                return 'Le mot de passe doit contenir au moins 6 caractères.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: Checkbox(
+                                  value: _rememberMe,
+                                  activeColor: AppColors.blue,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  onChanged: (value) {
+                                    setState(
+                                      () => _rememberMe = value ?? false,
+                                    );
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Expanded(
+                                child: Text(
+                                  'Rester connecté',
+                                  style: TextStyle(
+                                    color: AppColors.navy,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              );
-                            },
-                            child: const Text('Créer un compte'),
+                              ),
+                            ],
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              onPressed: () {
+                                Navigator.of(
+                                  context,
+                                ).pushNamed(ForgotPasswordScreen.routeName);
+                              },
+                              child: const Text('Mot de passe oublié'),
+                            ),
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              _error!,
+                              style: const TextStyle(
+                                color: AppColors.red,
+                                fontWeight: FontWeight.w600,
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 18),
+                          PrimaryButton(
+                            label: _submitting
+                                ? 'Connexion...'
+                                : 'Se connecter',
+                            onPressed: _submitting ? null : _login,
+                          ),
+                          const SizedBox(height: 18),
+                          const Row(
+                            children: [
+                              Expanded(
+                                child: Divider(color: Color(0xFFD5E2F0)),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 12),
+                                child: Text(
+                                  'ou',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Divider(color: Color(0xFFD5E2F0)),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                          SizedBox(
+                            height: 54,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.blueSoft,
+                                foregroundColor: AppColors.navy,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              onPressed: _loginWithFingerprint,
+                              icon: const Icon(
+                                Icons.fingerprint,
+                                color: AppColors.blue,
+                                size: 26,
+                              ),
+                              label: const Text('Connexion par empreinte'),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              const Text(
+                                'Pas encore de compte ?',
+                                style: TextStyle(
+                                  color: AppColors.muted,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () async {
+                                  final created = await Navigator.of(
+                                    context,
+                                  ).pushNamed(SignupScreen.routeName);
+                                  if (!mounted ||
+                                      created is! String ||
+                                      created.isEmpty) {
+                                    return;
+                                  }
+                                  setState(() {
+                                    _emailController.text = created;
+                                    _error = null;
+                                  });
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Compte créé. Connectez-vous avec vos identifiants.',
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: const Text('Créer un compte'),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
                   ),
                 ),
               ),
@@ -395,9 +412,10 @@ class _FingerprintSheetState extends State<_FingerprintSheet>
           ),
           const SizedBox(height: 22),
           ScaleTransition(
-            scale: Tween<double>(begin: 0.94, end: 1).animate(
-              CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
-            ),
+            scale: Tween<double>(
+              begin: 0.94,
+              end: 1,
+            ).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut)),
             child: Container(
               width: 84,
               height: 84,
@@ -405,7 +423,11 @@ class _FingerprintSheetState extends State<_FingerprintSheet>
                 color: AppColors.blueSoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.fingerprint, color: AppColors.blue, size: 48),
+              child: const Icon(
+                Icons.fingerprint,
+                color: AppColors.blue,
+                size: 48,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -421,11 +443,7 @@ class _FingerprintSheetState extends State<_FingerprintSheet>
           const Text(
             'Posez votre doigt sur le capteur pour vous connecter.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 14,
-              height: 1.4,
-            ),
+            style: TextStyle(color: AppColors.muted, fontSize: 14, height: 1.4),
           ),
           const SizedBox(height: 18),
           TextButton(

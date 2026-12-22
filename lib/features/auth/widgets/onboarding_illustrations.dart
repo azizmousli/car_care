@@ -58,18 +58,12 @@ class MaintenanceArt extends StatelessWidget {
             Positioned(
               left: constraints.maxWidth * 0.02,
               top: constraints.maxHeight * 0.08,
-              child: const _SoftBadge(
-                icon: Icons.settings_rounded,
-                size: 68,
-              ),
+              child: const _SoftBadge(icon: Icons.settings_rounded, size: 68),
             ),
             Positioned(
               left: constraints.maxWidth * 0.04,
               top: constraints.maxHeight * 0.40,
-              child: const _SoftBadge(
-                icon: Icons.build_rounded,
-                size: 54,
-              ),
+              child: const _SoftBadge(icon: Icons.build_rounded, size: 54),
             ),
             Align(
               alignment: const Alignment(0.22, -0.16),
@@ -279,7 +273,11 @@ class BudgetArt extends StatelessWidget {
   }
 }
 
-double _phoneWidth(BoxConstraints constraints, double widthFactor, double heightFactor) {
+double _phoneWidth(
+  BoxConstraints constraints,
+  double widthFactor,
+  double heightFactor,
+) {
   final byWidth = constraints.maxWidth * widthFactor;
   final byHeight = (constraints.maxHeight * heightFactor) / 1.78;
   return math.min(196, math.min(byWidth, byHeight));
@@ -364,10 +362,7 @@ class _MapScreen extends StatelessWidget {
           child: CustomPaint(painter: SkylinePainter()),
         ),
         Positioned.fill(child: CustomPaint(painter: RoutePainter())),
-        Align(
-          alignment: Alignment(0.05, -0.18),
-          child: _MapPin(),
-        ),
+        Align(alignment: Alignment(0.05, -0.18), child: _MapPin()),
       ],
     );
   }
@@ -655,11 +650,7 @@ class _SoftBadge extends StatelessWidget {
 }
 
 class _Badge extends StatelessWidget {
-  const _Badge({
-    required this.icon,
-    required this.color,
-    this.size = 52,
-  });
+  const _Badge({required this.icon, required this.color, this.size = 52});
 
   final IconData icon;
   final Color color;

@@ -2,7 +2,11 @@ import 'package:sqflite/sqflite.dart';
 
 /// Migrations des tables `users` et `session` (code du module auth).
 abstract final class AuthMigrations {
-  static Future<void> upgrade(Database db, int oldVersion, int newVersion) async {
+  static Future<void> upgrade(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
     if (oldVersion < 3) {
       await _rebuildUsers(db);
     }
@@ -15,7 +19,9 @@ abstract final class AuthMigrations {
     final brandSql = names.contains('vehicle_brand')
         ? "COALESCE(NULLIF(vehicle_brand, ''), ${names.contains('vehicle_series') ? 'vehicle_series' : "''"})"
         : (names.contains('vehicle_series') ? 'vehicle_series' : "''");
-    final yearSql = names.contains('vehicle_year') ? 'COALESCE(vehicle_year, 0)' : '0';
+    final yearSql = names.contains('vehicle_year')
+        ? 'COALESCE(vehicle_year, 0)'
+        : '0';
 
     final sessions = await _rowsIfTableExists(db, 'session');
     await db.execute('DROP TABLE IF EXISTS session');
@@ -55,10 +61,7 @@ abstract final class AuthMigrations {
       )
     ''');
     for (final row in sessions) {
-      await db.insert('session', {
-        'id': row['id'],
-        'user_id': row['user_id'],
-      });
+      await db.insert('session', {'id': row['id'], 'user_id': row['user_id']});
     }
   }
 

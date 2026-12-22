@@ -9,7 +9,5 @@ final dashboardModule = FeatureModule(
   title: 'Accueil et tableau de bord',
   icon: Icons.dashboard_rounded,
   entryRoute: HomeScreen.routeName,
-  routes: {
-    HomeScreen.routeName: (context) => const HomeScreen(),
-  },
+  routes: {HomeScreen.routeName: (context) => const HomeScreen()},
 );
