@@ -9,8 +9,8 @@ enum GpsStatus { ready, serviceDisabled, denied, deniedForever }
 /// Accès au GPS : permissions + flux de positions qui continue en arrière-plan
 /// grâce à un service de premier plan Android (notification permanente).
 class GpsService {
-  /// Vérifie que le GPS est allumé et la permission accordée.
-  Future<GpsStatus> ensureReady() async {
+  /// Vérifie que le GPS est allumé et la permission de localisation accordée.
+  Future<GpsStatus> ensureLocationAccess() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       return GpsStatus.serviceDisabled;
     }
@@ -25,10 +25,35 @@ class GpsService {
         permission == LocationPermission.unableToDetermine) {
       return GpsStatus.denied;
     }
+    return GpsStatus.ready;
+  }
+
+  /// Comme [ensureLocationAccess], et demande aussi la permission de
+  /// notification (Android 13+) pour le suivi en arrière-plan.
+  Future<GpsStatus> ensureReady() async {
+    final status = await ensureLocationAccess();
+    if (status != GpsStatus.ready) {
+      return status;
+    }
     // Android 13+ : nécessaire pour afficher la notification du service.
     // Un refus ne bloque pas le suivi.
     await Permission.notification.request();
     return GpsStatus.ready;
+  }
+
+  /// Position approximative (suffit pour la météo). Peut lever une exception
+  /// si aucune position n'est disponible.
+  Future<Position> currentPosition() async {
+    final known = await Geolocator.getLastKnownPosition();
+    if (known != null) {
+      return known;
+    }
+    return Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.low,
+        timeLimit: Duration(seconds: 15),
+      ),
+    );
   }
 
   Stream<Position> positions() {

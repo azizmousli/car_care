@@ -8,7 +8,9 @@ import 'package:projet_flutter/core/session/app_session.dart';
 import 'package:projet_flutter/features/driving/data/trip_repository.dart';
 import 'package:projet_flutter/features/driving/models/trip.dart';
 import 'package:projet_flutter/features/driving/sensors/gps_service.dart';
+import 'package:projet_flutter/features/driving/sensors/gyroscope_service.dart';
 import 'package:projet_flutter/features/driving/services/driving_config.dart';
+import 'package:projet_flutter/features/driving/services/driving_score.dart';
 
 enum RecorderState { off, watching, recording }
 
@@ -26,6 +28,7 @@ class TripRecorder extends ChangeNotifier {
   static final TripRecorder instance = TripRecorder._();
 
   final GpsService _gps = GpsService();
+  final GyroscopeService _gyroscope = GyroscopeService();
   final TripRepository _repository = TripRepository();
 
   /// Incrémenté à chaque création / modification / suppression automatique,
@@ -56,6 +59,8 @@ class TripRecorder extends ChangeNotifier {
   double _distanceMeters = 0;
   double _maxSpeedKmh = 0;
   double _currentSpeedKmh = 0;
+  DrivingScoreTracker? _score;
+  StreamSubscription<double>? _gyroSubscription;
 
   RecorderState get state => _state;
   bool get autoMode => _autoMode;
@@ -65,6 +70,10 @@ class TripRecorder extends ChangeNotifier {
   double get distanceKm => _distanceMeters / 1000;
   double get currentSpeedKmh => _currentSpeedKmh;
   double get maxSpeedKmh => _maxSpeedKmh;
+
+  /// Score de conduite du trajet en cours (null hors enregistrement).
+  int? get liveScore =>
+      _score?.score(distanceKm: distanceKm, duration: _movingDuration());
   Duration get elapsed => _startedAt == null
       ? Duration.zero
       : DateTime.now().difference(_startedAt!);
@@ -202,6 +211,7 @@ class TripRecorder extends ChangeNotifier {
       if (speedKmh > _maxSpeedKmh) {
         _maxSpeedKmh = speedKmh;
       }
+      _score?.onSpeed(speedKmh, now);
     }
     _lastPosition = p;
     notifyListeners();
@@ -252,6 +262,7 @@ class TripRecorder extends ChangeNotifier {
     _pendingMeters = 0;
     _ticks = 0;
     _error = null;
+    _startScoring();
     try {
       _tripId = await _repository.create(_snapshot());
       tripsVersion.value++;
@@ -263,15 +274,45 @@ class TripRecorder extends ChangeNotifier {
     notifyListeners();
   }
 
-  Trip _snapshot() {
+  Duration _movingDuration() {
+    final start = _startedAt;
+    if (start == null) {
+      return Duration.zero;
+    }
     final end = _lastMovingAt ?? DateTime.now();
+    return end.difference(start);
+  }
+
+  void _startScoring() {
+    _score = DrivingScoreTracker();
+    _gyroSubscription?.cancel();
+    _gyroSubscription = _gyroscope.angularSpeed().listen(
+      (value) => _score?.onGyro(value, DateTime.now()),
+      // Pas de gyroscope sur ce téléphone : le score se base sur le GPS seul.
+      onError: (Object _) {},
+    );
+  }
+
+  Future<void> _stopScoring() async {
+    await _gyroSubscription?.cancel();
+    _gyroSubscription = null;
+    _score = null;
+  }
+
+  Trip _snapshot() {
+    final seconds = math.max(1, _movingDuration().inSeconds);
+    final km = _distanceMeters / 1000;
     return Trip(
       id: _tripId,
       vehicleId: _vehicleId!,
       startDate: _startedAt!,
-      distance: double.parse((_distanceMeters / 1000).toStringAsFixed(2)),
-      duration: math.max(1, end.difference(_startedAt!).inSeconds),
+      distance: double.parse(km.toStringAsFixed(2)),
+      duration: seconds,
       maxSpeed: _maxSpeedKmh == 0 ? null : _maxSpeedKmh.roundToDouble(),
+      drivingScore: _score?.score(
+        distanceKm: km,
+        duration: Duration(seconds: seconds),
+      ),
     );
   }
 
@@ -323,6 +364,7 @@ class TripRecorder extends ChangeNotifier {
     } catch (_) {
       _error = 'Impossible d’enregistrer le trajet.';
     } finally {
+      await _stopScoring();
       _tripId = null;
       _startedAt = null;
       _lastMovingAt = null;

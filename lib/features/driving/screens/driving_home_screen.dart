@@ -12,6 +12,7 @@ import 'package:projet_flutter/features/driving/widgets/driving_ui.dart';
 import 'package:projet_flutter/features/driving/widgets/recording_card.dart';
 import 'package:projet_flutter/features/driving/widgets/trip_formatters.dart';
 import 'package:projet_flutter/features/driving/widgets/trip_tile.dart';
+import 'package:projet_flutter/features/driving/widgets/weather_card.dart';
 
 /// Écran d'entrée du module « Conduite et météo » (Tâche 6) :
 /// détection automatique, trajet en cours, et historique des trajets
@@ -225,6 +226,8 @@ class _DrivingHomeScreenState extends State<DrivingHomeScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 14),
+                  const WeatherCard(),
                   const SizedBox(height: 26),
                   const Text(
                     'Historique',

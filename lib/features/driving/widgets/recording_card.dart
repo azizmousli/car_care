@@ -74,6 +74,7 @@ class RecordingCard extends StatelessWidget {
                   label: 'Maximum',
                   value: '${recorder.maxSpeedKmh.round()} km/h',
                 ),
+                _Stat(label: 'Score', value: '${recorder.liveScore ?? 100}'),
               ],
             ),
             const SizedBox(height: 18),

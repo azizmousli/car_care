@@ -29,4 +29,29 @@ abstract final class DrivingConfig {
   static const double maxPlausibleSpeedKmh = 250;
 
   static const int distanceFilterMeters = 10;
+
+  // ----- Score de conduite (indicatif) -----
+
+  /// Rotation (rad/s) au-dessus de laquelle un virage/mouvement est « brusque ».
+  static const double sharpTurnRadPerSec = 0.9;
+
+  /// Accélération/freinage (m/s²) considéré comme brusque, mesuré via le GPS.
+  static const double harshBrakeMs2 = 3;
+  static const double harshAccelMs2 = 3;
+
+  /// Deux événements du même type à moins de ce délai comptent pour un seul.
+  static const Duration eventCooldown = Duration(seconds: 3);
+
+  /// Vitesse au-dessus de laquelle on compte du temps en excès de vitesse.
+  static const double overspeedKmh = 110;
+
+  /// Les trajets plus courts sont évalués comme s'ils faisaient cette distance.
+  static const double scoreMinKm = 5;
+
+  /// Points retirés pour 10 km (un événement de chaque type) et pour un trajet
+  /// entièrement passé au-dessus de la vitesse limite.
+  static const double turnPenalty = 3;
+  static const double brakePenalty = 4;
+  static const double accelPenalty = 2;
+  static const double overspeedPenalty = 40;
 }
