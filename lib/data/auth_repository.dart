@@ -12,7 +12,8 @@ class UserAccount {
     required this.firstName,
     required this.email,
     required this.vehicleType,
-    required this.vehicleSeries,
+    required this.vehicleBrand,
+    required this.vehicleYear,
     required this.mileage,
   });
 
@@ -21,7 +22,8 @@ class UserAccount {
   final String firstName;
   final String email;
   final String vehicleType;
-  final String vehicleSeries;
+  final String vehicleBrand;
+  final int vehicleYear;
   final int mileage;
 
   String get fullName => '$firstName $lastName';
@@ -58,7 +60,12 @@ class PasswordHasher {
 class AppDatabase {
   static Future<Database> open({String? path}) async {
     final resolved = path ?? p.join(await getDatabasesPath(), 'car_care.db');
-    return openDatabase(resolved, version: 1, onCreate: _create);
+    return openDatabase(
+      resolved,
+      version: 3,
+      onCreate: _create,
+      onUpgrade: _upgrade,
+    );
   }
 
   static Future<void> _create(Database db, int version) async {
@@ -71,7 +78,8 @@ class AppDatabase {
         password_hash TEXT NOT NULL,
         salt TEXT NOT NULL,
         vehicle_type TEXT NOT NULL,
-        vehicle_series TEXT NOT NULL,
+        vehicle_brand TEXT NOT NULL,
+        vehicle_year INTEGER NOT NULL,
         mileage INTEGER NOT NULL
       )
     ''');
@@ -82,6 +90,80 @@ class AppDatabase {
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
       )
     ''');
+  }
+
+  static Future<void> _upgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 3) {
+      await _rebuildUsers(db);
+    }
+  }
+
+  /// Ancienne table : `vehicle_series` restait NOT NULL et bloquait l'insertion.
+  static Future<void> _rebuildUsers(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(users)');
+    final names = columns.map((row) => row['name']).toSet();
+    final brandSql = names.contains('vehicle_brand')
+        ? "COALESCE(NULLIF(vehicle_brand, ''), ${names.contains('vehicle_series') ? 'vehicle_series' : "''"})"
+        : (names.contains('vehicle_series') ? 'vehicle_series' : "''");
+    final yearSql = names.contains('vehicle_year') ? 'COALESCE(vehicle_year, 0)' : '0';
+
+    final sessions = await _rowsIfTableExists(db, 'session');
+    await db.execute('DROP TABLE IF EXISTS session');
+
+    await db.execute('''
+      CREATE TABLE users_next (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        last_name TEXT NOT NULL,
+        first_name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        password_hash TEXT NOT NULL,
+        salt TEXT NOT NULL,
+        vehicle_type TEXT NOT NULL,
+        vehicle_brand TEXT NOT NULL,
+        vehicle_year INTEGER NOT NULL,
+        mileage INTEGER NOT NULL
+      )
+    ''');
+    await db.execute('''
+      INSERT INTO users_next (
+        id, last_name, first_name, email, password_hash, salt,
+        vehicle_type, vehicle_brand, vehicle_year, mileage
+      )
+      SELECT
+        id, last_name, first_name, email, password_hash, salt,
+        vehicle_type, $brandSql, $yearSql, mileage
+      FROM users
+    ''');
+    await db.execute('DROP TABLE users');
+    await db.execute('ALTER TABLE users_next RENAME TO users');
+
+    await db.execute('''
+      CREATE TABLE session (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        user_id INTEGER NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+      )
+    ''');
+    for (final row in sessions) {
+      await db.insert('session', {
+        'id': row['id'],
+        'user_id': row['user_id'],
+      });
+    }
+  }
+
+  static Future<List<Map<String, Object?>>> _rowsIfTableExists(
+    Database db,
+    String table,
+  ) async {
+    final found = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      [table],
+    );
+    if (found.isEmpty) {
+      return const [];
+    }
+    return db.query(table);
   }
 }
 
@@ -94,7 +176,8 @@ abstract class AuthStore {
     required String email,
     required String password,
     required String vehicleType,
-    required String vehicleSeries,
+    required String vehicleBrand,
+    required int vehicleYear,
     required int mileage,
   });
 
@@ -119,7 +202,8 @@ class AuthRepository implements AuthStore {
     required String email,
     required String password,
     required String vehicleType,
-    required String vehicleSeries,
+    required String vehicleBrand,
+    required int vehicleYear,
     required int mileage,
   }) async {
     final salt = PasswordHasher.newSalt();
@@ -131,20 +215,22 @@ class AuthRepository implements AuthStore {
         'password_hash': PasswordHasher.hash(password, salt),
         'salt': salt,
         'vehicle_type': vehicleType,
-        'vehicle_series': vehicleSeries.trim(),
+        'vehicle_brand': vehicleBrand.trim(),
+        'vehicle_year': vehicleYear,
         'mileage': mileage,
       });
-      final user = UserAccount(
-        id: id,
-        lastName: lastName.trim(),
-        firstName: firstName.trim(),
-        email: email.trim(),
-        vehicleType: vehicleType,
-        vehicleSeries: vehicleSeries.trim(),
-        mileage: mileage,
+      return AuthGranted(
+        UserAccount(
+          id: id,
+          lastName: lastName.trim(),
+          firstName: firstName.trim(),
+          email: email.trim(),
+          vehicleType: vehicleType,
+          vehicleBrand: vehicleBrand.trim(),
+          vehicleYear: vehicleYear,
+          mileage: mileage,
+        ),
       );
-      currentUser = user;
-      return AuthGranted(user);
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
         return const AuthDenied('Un compte existe déjà avec cet email.');
@@ -208,7 +294,8 @@ class AuthRepository implements AuthStore {
       firstName: row['first_name']! as String,
       email: row['email']! as String,
       vehicleType: row['vehicle_type']! as String,
-      vehicleSeries: row['vehicle_series']! as String,
+      vehicleBrand: row['vehicle_brand']! as String,
+      vehicleYear: row['vehicle_year']! as int,
       mileage: row['mileage']! as int,
     );
   }

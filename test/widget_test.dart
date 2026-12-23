@@ -29,7 +29,8 @@ void main() {
       email: 'ada@carcare.fr',
       password: 'secret1',
       vehicleType: 'Berline',
-      vehicleSeries: '308',
+      vehicleBrand: 'Peugeot',
+      vehicleYear: 2018,
       mileage: 12000,
     );
 
@@ -96,10 +97,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Créer mon compte'), findsOneWidget);
     expect(find.text('Type de véhicule'), findsOneWidget);
+    expect(find.text('Marque du véhicule'), findsOneWidget);
+    expect(find.text('Année du véhicule'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('l\'inscription ouvre l\'accueil', (WidgetTester tester) async {
+  testWidgets('l\'inscription ramène à la connexion', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -125,13 +128,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Berline').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('signup-serie')), '308');
+    await tester.enterText(find.byKey(const Key('signup-marque')), 'Peugeot');
     await tester.enterText(find.byKey(const Key('signup-km')), '45000');
+    await tester.enterText(find.byKey(const Key('signup-annee')), '2018');
     await tester.ensureVisible(find.text('Créer mon compte'));
     await tester.tap(find.text('Créer mon compte'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Que souhaitez-vous suivre ?'), findsOneWidget);
+    expect(find.text('Connexion'), findsOneWidget);
+    expect(find.text('Compte créé. Connectez-vous avec vos identifiants.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.byKey(const Key('login-password')), 'secret1');
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Peugeot · Berline'), findsOneWidget);
+    expect(find.text('2018 · 45000 km'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
@@ -149,7 +162,8 @@ class _MemoryAuth implements AuthStore {
     required String email,
     required String password,
     required String vehicleType,
-    required String vehicleSeries,
+    required String vehicleBrand,
+    required int vehicleYear,
     required int mileage,
   }) async {
     final exists = _users.any(
@@ -164,11 +178,11 @@ class _MemoryAuth implements AuthStore {
       firstName: firstName.trim(),
       email: email.trim(),
       vehicleType: vehicleType,
-      vehicleSeries: vehicleSeries.trim(),
+      vehicleBrand: vehicleBrand.trim(),
+      vehicleYear: vehicleYear,
       mileage: mileage,
     );
     _users.add(_StoredUser(account, password));
-    currentUser = account;
     return AuthGranted(account);
   }
 

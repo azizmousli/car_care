@@ -28,6 +28,17 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _error;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final argument = ModalRoute.of(context)?.settings.arguments;
+    if (argument is String &&
+        argument.isNotEmpty &&
+        _emailController.text.isEmpty) {
+      _emailController.text = argument;
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
     _loadRememberedEmail();
@@ -74,7 +85,10 @@ class _LoginScreenState extends State<LoginScreen> {
       });
       return;
     }
-    Navigator.of(context).pushReplacementNamed('/accueil');
+    Navigator.of(context).pushReplacementNamed(
+      '/accueil',
+      arguments: (outcome as AuthGranted).user,
+    );
   }
 
   Future<void> _loginWithFingerprint() async {
@@ -100,7 +114,10 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted || accepted != true) {
       return;
     }
-    Navigator.of(context).pushReplacementNamed('/accueil');
+    Navigator.of(context).pushReplacementNamed(
+      '/accueil',
+      arguments: user,
+    );
   }
 
   @override
@@ -291,8 +308,24 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pushNamed(SignupScreen.routeName);
+                            onPressed: () async {
+                              final created = await Navigator.of(context).pushNamed(
+                                SignupScreen.routeName,
+                              );
+                              if (!mounted || created is! String || created.isEmpty) {
+                                return;
+                              }
+                              setState(() {
+                                _emailController.text = created;
+                                _error = null;
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Compte créé. Connectez-vous avec vos identifiants.',
+                                  ),
+                                ),
+                              );
                             },
                             child: const Text('Créer un compte'),
                           ),
