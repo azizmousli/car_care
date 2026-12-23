@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../features/maintenance/screens/maintenance_list_screen.dart';
+
+import '../data/auth_repository.dart';
 import '../theme/app_colors.dart';
 import '../widgets/car_painters.dart';
 
@@ -38,6 +40,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final argument = ModalRoute.of(context)?.settings.arguments;
+    final user = argument is UserAccount ? argument : null;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -58,9 +62,7 @@ class HomeScreen extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: [Color(0xFF1A4484), AppColors.navyDeep],
                 ),
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(32),
-                ),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
               ),
               child: const Row(
                 children: [
@@ -98,9 +100,9 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
-              child: _VehicleCard(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              child: _VehicleCard(user: user),
             ),
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 22, 20, 0),
@@ -139,10 +141,10 @@ class HomeScreen extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     onTap: module.title == 'Entretien'
                         ? () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const MaintenanceListScreen(),
-                            ),
-                          )
+                              MaterialPageRoute(
+                                builder: (_) => const MaintenanceListScreen(),
+                              ),
+                            )
                         : null,
                     child: _ModuleCard(module: module),
                   ),
@@ -179,10 +181,13 @@ class _Module {
 }
 
 class _VehicleCard extends StatelessWidget {
-  const _VehicleCard();
+  const _VehicleCard({required this.user});
+
+  final UserAccount? user;
 
   @override
   Widget build(BuildContext context) {
+    final account = user;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -195,11 +200,11 @@ class _VehicleCard extends StatelessWidget {
           ),
         ],
       ),
-      child: const Padding(
-        padding: EdgeInsets.all(16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            DecoratedBox(
+            const DecoratedBox(
               decoration: BoxDecoration(
                 color: AppColors.blueSoft,
                 borderRadius: BorderRadius.all(Radius.circular(16)),
@@ -207,29 +212,30 @@ class _VehicleCard extends StatelessWidget {
               child: SizedBox(
                 width: 48,
                 height: 48,
-                child: Icon(
-                  Icons.directions_car_filled_rounded,
-                  color: AppColors.blue,
-                ),
+                child: Icon(Icons.directions_car_filled_rounded, color: AppColors.blue),
               ),
             ),
-            SizedBox(width: 14),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Mon véhicule',
-                    style: TextStyle(
+                    account == null
+                        ? 'Mon véhicule'
+                        : '${account.vehicleBrand} · ${account.vehicleType}',
+                    style: const TextStyle(
                       color: AppColors.navy,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
-                    'Ajoutez votre voiture pour suivre son entretien.',
-                    style: TextStyle(
+                    account == null
+                        ? 'Ajoutez votre voiture pour suivre son entretien.'
+                        : '${account.vehicleYear} · ${account.mileage} km',
+                    style: const TextStyle(
                       color: AppColors.muted,
                       fontSize: 13,
                       height: 1.3,
@@ -270,45 +276,45 @@ class _ModuleCard extends StatelessWidget {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: module.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(module.icon, color: module.color, size: 22),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: module.color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(14),
               ),
-              const Spacer(),
-              Text(
-                module.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.navy,
-                  fontSize: 16,
-                  height: 1.2,
-                  fontWeight: FontWeight.w800,
-                ),
+              child: Icon(module.icon, color: module.color, size: 22),
+            ),
+            const Spacer(),
+            Text(
+              module.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.navy,
+                fontSize: 16,
+                height: 1.2,
+                fontWeight: FontWeight.w800,
               ),
-              const SizedBox(height: 2),
-              Text(
-                module.subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                  height: 1.25,
-                  fontWeight: FontWeight.w500,
-                ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              module.subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 12,
+                height: 1.25,
+                fontWeight: FontWeight.w500,
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
         ),
       ),
     );
