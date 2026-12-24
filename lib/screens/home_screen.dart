@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/auth_repository.dart';
 import '../theme/app_colors.dart';
 import '../widgets/car_painters.dart';
+import '../features/budget/screens/depense_list_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -135,7 +136,17 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               childAspectRatio: 0.78,
               children: [
-                for (final module in _modules) _ModuleCard(module: module),
+                                for (final module in _modules)
+                  GestureDetector(
+                    onTap: module.title == 'Budget'
+                        ? () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const DepenseListScreen(),
+                              ),
+                            )
+                        : null,
+                    child: _ModuleCard(module: module),
+                  ),
               ],
             ),
             const SizedBox(height: 8),
