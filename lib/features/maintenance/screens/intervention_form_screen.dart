@@ -5,7 +5,9 @@ import '../../../data/auth_repository.dart';
 import '../../../theme/app_colors.dart';
 import '../data/maintenance_repository.dart';
 import '../models/intervention.dart';
+import '../services/vibration_service.dart';
 import '../utils.dart';
+import 'vibration_test_screen.dart';
 
 class InterventionFormScreen extends StatefulWidget {
   const InterventionFormScreen({super.key, this.intervention});
@@ -24,6 +26,8 @@ class _InterventionFormScreenState extends State<InterventionFormScreen> {
   late final TextEditingController _notes;
   late String _type;
   late DateTime _date;
+  double? _vibAvg;
+  double? _vibPeak;
   bool _saving = false;
 
   bool get _isEdit => widget.intervention != null;
@@ -40,6 +44,8 @@ class _InterventionFormScreenState extends State<InterventionFormScreen> {
       text: (i == null || i.cost == 0) ? '' : '${i.cost}',
     );
     _notes = TextEditingController(text: i?.notes ?? '');
+    _vibAvg = i?.vibrationAvg;
+    _vibPeak = i?.vibrationPeak;
   }
 
   @override
@@ -63,6 +69,18 @@ class _InterventionFormScreenState extends State<InterventionFormScreen> {
     }
   }
 
+  Future<void> _runVibrationTest() async {
+    final result = await Navigator.of(context).push<VibrationResult>(
+      MaterialPageRoute(builder: (_) => const VibrationTestScreen()),
+    );
+    if (result != null) {
+      setState(() {
+        _vibAvg = result.average;
+        _vibPeak = result.peak;
+      });
+    }
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -79,8 +97,8 @@ class _InterventionFormScreenState extends State<InterventionFormScreen> {
       garage: _garage.text.trim(),
       cost: double.tryParse(_cost.text.trim().replaceAll(',', '.')) ?? 0,
       notes: _notes.text.trim(),
-      vibrationAvg: existing?.vibrationAvg,
-      vibrationPeak: existing?.vibrationPeak,
+      vibrationAvg: _vibAvg,
+      vibrationPeak: _vibPeak,
     );
     if (existing == null) {
       await repo.create(item);
@@ -106,7 +124,6 @@ class _InterventionFormScreenState extends State<InterventionFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final i = widget.intervention;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -189,11 +206,15 @@ class _InterventionFormScreenState extends State<InterventionFormScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      i?.vibrationAvg == null
-                          ? 'Test de vibration : non effectué (bientôt)'
-                          : 'Vibration : moy ${i!.vibrationAvg!.toStringAsFixed(2)} / pic ${i.vibrationPeak?.toStringAsFixed(2)}',
+                      _vibAvg == null
+                          ? 'Test de vibration : non effectué'
+                          : 'Moyenne ${_vibAvg!.toStringAsFixed(2)} • Pic ${_vibPeak?.toStringAsFixed(2)} m/s²',
                       style: const TextStyle(color: AppColors.muted),
                     ),
+                  ),
+                  TextButton(
+                    onPressed: _runVibrationTest,
+                    child: Text(_vibAvg == null ? 'Lancer' : 'Refaire'),
                   ),
                 ],
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../lib/features/maintenance/models/intervention.dart';
+import '../lib/features/maintenance/services/vibration_service.dart';
 
 void main() {
   test('toMap puis fromMap garde toutes les valeurs', () {
@@ -54,5 +55,21 @@ void main() {
 
   test('les types d\'entretien contiennent Vidange et Freins', () {
     expect(maintenanceTypes, containsAll(['Vidange', 'Freins']));
+  });
+
+  test('computeVibration: valeurs constantes donnent zero', () {
+    final r = computeVibration([9.8, 9.8, 9.8, 9.8, 9.8, 9.8]);
+    expect(r!.average, closeTo(0, 0.0001));
+    expect(r.peak, closeTo(0, 0.0001));
+  });
+
+  test('computeVibration: calcule moyenne et pic', () {
+    final r = computeVibration([10, 10, 10, 10, 14]);
+    expect(r!.average, closeTo(1.28, 0.0001));
+    expect(r.peak, closeTo(3.2, 0.0001));
+  });
+
+  test('computeVibration: pas assez de mesures', () {
+    expect(computeVibration([1, 2, 3]), isNull);
   });
 }
