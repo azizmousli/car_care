@@ -5,6 +5,7 @@ import '../../../theme/app_colors.dart';
 import '../data/depense_repository.dart';
 import '../models/depense.dart';
 import 'depense_form_screen.dart';
+import '../widgets/budget_card.dart';
 
 class DepenseListScreen extends StatefulWidget {
   const DepenseListScreen({super.key});
@@ -121,6 +122,7 @@ class _DepenseListScreenState extends State<DepenseListScreen> {
                   ),
                 ),
               ),
+              const BudgetCard(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
