@@ -92,7 +92,7 @@ class _DepenseFormScreenState extends State<DepenseFormScreen> {
     );
   }
 
-  void _appliquer(SpeechRecognitionResult resultat) {
+    void _appliquer(SpeechRecognitionResult resultat) {
     if (!mounted) return;
     final vocale = analyserPhrase(resultat.recognizedWords);
     setState(() {
@@ -101,8 +101,16 @@ class _DepenseFormScreenState extends State<DepenseFormScreen> {
       if (vocale.montant != null) _montant.text = vocale.montant.toString();
       if (vocale.litres != null) _litres.text = vocale.litres.toString();
     });
+    if (vocale.montant == null) _calculerMontant();
   }
-
+  // montant = litres x prix au litre (carburant seulement)
+  void _calculerMontant() {
+    final litres = _nombre(_litres.text);
+    final prix = _nombre(_prixLitre.text);
+    if (_categorie != 'Carburant') return;
+    if (litres == null || prix == null || litres <= 0 || prix <= 0) return;
+    _montant.text = (litres * prix).toStringAsFixed(3);
+  }
   double? _nombre(String texte) {
     return double.tryParse(texte.trim().replaceAll(',', '.'));
   }
@@ -199,12 +207,14 @@ class _DepenseFormScreenState extends State<DepenseFormScreen> {
                 keyboardType: clavierNombre,
                 decoration: const InputDecoration(labelText: 'Litres'),
                 validator: _validerOptionnel,
+                onChanged: (_) => _calculerMontant(),
               ),
               TextFormField(
                 controller: _prixLitre,
                 keyboardType: clavierNombre,
                 decoration: const InputDecoration(labelText: 'Prix au litre'),
                 validator: _validerOptionnel,
+                onChanged: (_) => _calculerMontant(),
               ),
             ],
             ListTile(
