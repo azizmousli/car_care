@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:projet_flutter/core/session/app_session.dart';
+import 'package:projet_flutter/core/session/default_vehicle.dart';
 import 'package:projet_flutter/core/theme/app_colors.dart';
 import 'package:projet_flutter/features/driving/data/trip_repository.dart';
 import 'package:projet_flutter/features/driving/models/trip.dart';
@@ -48,6 +49,7 @@ class _DrivingHomeScreenState extends State<DrivingHomeScreen> {
   }
 
   Future<List<Trip>> _load() async {
+    await DefaultVehicle.ensure();
     final vehicleId = AppSession.currentVehicleId.value;
     if (vehicleId == null) {
       return const [];

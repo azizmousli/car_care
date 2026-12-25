@@ -62,7 +62,9 @@ class HomeScreen extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: [Color(0xFF1A4484), AppColors.navyDeep],
                 ),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(32),
+                ),
               ),
               child: const Row(
                 children: [
@@ -208,7 +210,10 @@ class _VehicleCard extends StatelessWidget {
               child: SizedBox(
                 width: 48,
                 height: 48,
-                child: Icon(Icons.directions_car_filled_rounded, color: AppColors.blue),
+                child: Icon(
+                  Icons.directions_car_filled_rounded,
+                  color: AppColors.blue,
+                ),
               ),
             ),
             const SizedBox(width: 14),
@@ -272,45 +277,45 @@ class _ModuleCard extends StatelessWidget {
           ],
         ),
         child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: module.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: module.color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(module.icon, color: module.color, size: 22),
               ),
-              child: Icon(module.icon, color: module.color, size: 22),
-            ),
-            const Spacer(),
-            Text(
-              module.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.navy,
-                fontSize: 16,
-                height: 1.2,
-                fontWeight: FontWeight.w800,
+              const Spacer(),
+              Text(
+                module.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.navy,
+                  fontSize: 16,
+                  height: 1.2,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              module.subtitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 12,
-                height: 1.25,
-                fontWeight: FontWeight.w500,
+              const SizedBox(height: 2),
+              Text(
+                module.subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  height: 1.25,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );

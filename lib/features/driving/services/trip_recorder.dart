@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:projet_flutter/core/session/app_session.dart';
+import 'package:projet_flutter/core/session/default_vehicle.dart';
 import 'package:projet_flutter/features/driving/data/trip_repository.dart';
 import 'package:projet_flutter/features/driving/models/trip.dart';
 import 'package:projet_flutter/features/driving/sensors/gps_service.dart';
@@ -135,6 +136,7 @@ class TripRecorder extends ChangeNotifier {
   Future<bool> _prepare() async {
     _error = null;
     _blockedBy = null;
+    await DefaultVehicle.ensure();
     if (AppSession.currentVehicleId.value == null) {
       _error = 'Sélectionnez d’abord un véhicule.';
       return false;
