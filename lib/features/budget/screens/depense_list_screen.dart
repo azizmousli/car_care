@@ -62,6 +62,29 @@ class _DepenseListScreenState extends State<DepenseListScreen> {
     );
     if (modifie == true && mounted) _actualiser();
   }
+    Future<void> _supprimer(Depense d) async {
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmation'),
+        content: Text('Supprimer la dépense "${d.categorie}" ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    if (confirme != true) return;
+    final repo = await DepenseRepository.instance();
+    await repo.delete(d.id!);
+    if (mounted) _actualiser();
+  }
   String _date(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
   @override
@@ -154,9 +177,17 @@ class _DepenseListScreenState extends State<DepenseListScreen> {
                               onTap: () => _ouvrirFormulaire(d),
                               title: Text(d.categorie),
                               subtitle: Text('${_date(d.date)}  ${d.note}'),
-                              trailing: Text(
-                                '${d.montant.toStringAsFixed(3)} DT',
+                            trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text('${d.montant.toStringAsFixed(3)} DT'),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete),
+                                    onPressed: () => _supprimer(d),
+                                  ),
+                                ],
                               ),
+                               
                             ),
                           );
                         },
