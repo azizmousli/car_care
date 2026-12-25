@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../data/auth_repository.dart';
 import '../data/depense_repository.dart';
 import '../models/depense.dart';
+import '../services/voice_parser.dart';
 
 class DepenseFormScreen extends StatefulWidget {
   const DepenseFormScreen({super.key, this.depense});
@@ -19,8 +22,11 @@ class _DepenseFormScreenState extends State<DepenseFormScreen> {
   final _note = TextEditingController();
   final _litres = TextEditingController();
   final _prixLitre = TextEditingController();
+  final _speech = SpeechToText();
   String _categorie = categoriesDepense.first;
   DateTime _date = DateTime.now();
+  bool _ecoute = false;
+  String _texteReconnu = '';
 
   @override
   void initState() {
@@ -38,11 +44,63 @@ class _DepenseFormScreenState extends State<DepenseFormScreen> {
 
   @override
   void dispose() {
+    _speech.cancel();
     _montant.dispose();
     _note.dispose();
     _litres.dispose();
     _prixLitre.dispose();
     super.dispose();
+  }
+
+  void _message(String texte) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
+  }
+
+  Future<void> _dicter() async {
+    if (_ecoute) {
+      await _speech.stop();
+      return;
+    }
+    final disponible = await _speech.initialize();
+    if (!mounted) return;
+    if (!disponible) {
+      _message('Micro indisponible : saisissez au clavier');
+      return;
+    }
+    _speech.statusListener = (statut) {
+      if (mounted) {
+        setState(() {
+          _ecoute = statut == 'listening';
+        });
+      }
+    };
+    _speech.errorListener = (erreur) {
+      if (mounted) {
+        setState(() {
+          _ecoute = false;
+        });
+        _message('Je n\'ai pas compris, réessayez');
+      }
+    };
+    setState(() {
+      _ecoute = true;
+    });
+    await _speech.listen(
+      onResult: _appliquer,
+      listenOptions: SpeechListenOptions(localeId: 'fr_FR'),
+    );
+  }
+
+  void _appliquer(SpeechRecognitionResult resultat) {
+    if (!mounted) return;
+    final vocale = analyserPhrase(resultat.recognizedWords);
+    setState(() {
+      _texteReconnu = resultat.recognizedWords;
+      _categorie = vocale.categorie ?? _categorie;
+      if (vocale.montant != null) _montant.text = vocale.montant.toString();
+      if (vocale.litres != null) _litres.text = vocale.litres.toString();
+    });
   }
 
   double? _nombre(String texte) {
@@ -106,7 +164,14 @@ class _DepenseFormScreenState extends State<DepenseFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            ElevatedButton.icon(
+              onPressed: _dicter,
+              icon: Icon(_ecoute ? Icons.stop : Icons.mic),
+              label: Text(_ecoute ? 'Je vous écoute...' : 'Dicter la dépense'),
+            ),
+            if (_texteReconnu.isNotEmpty) Text('Entendu : $_texteReconnu'),
             DropdownButtonFormField<String>(
+              key: ValueKey(_categorie),
               initialValue: _categorie,
               decoration: const InputDecoration(labelText: 'Catégorie'),
               items: [
