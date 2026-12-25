@@ -4,6 +4,7 @@ import '../../../data/auth_repository.dart';
 import '../../../theme/app_colors.dart';
 import '../data/depense_repository.dart';
 import '../models/depense.dart';
+import 'depense_form_screen.dart';
 
 class DepenseListScreen extends StatefulWidget {
   const DepenseListScreen({super.key});
@@ -52,7 +53,15 @@ class _DepenseListScreenState extends State<DepenseListScreen> {
       _actualiser();
     }
   }
-
+  Future<void> _ouvrirFormulaire([Depense? depense]) async {
+    final modifie = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DepenseFormScreen(depense: depense),
+      ),
+    );
+    if (modifie == true && mounted) _actualiser();
+  }
   String _date(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
   @override
@@ -60,6 +69,10 @@ class _DepenseListScreenState extends State<DepenseListScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Budget et dépenses')),
+            floatingActionButton: FloatingActionButton(
+        onPressed: () => _ouvrirFormulaire(),
+        child: const Icon(Icons.add),
+      ),
       body: FutureBuilder<List<Depense>>(
         future: _depenses,
         builder: (context, snapshot) {
@@ -138,6 +151,7 @@ class _DepenseListScreenState extends State<DepenseListScreen> {
                               vertical: 4,
                             ),
                             child: ListTile(
+                              onTap: () => _ouvrirFormulaire(d),
                               title: Text(d.categorie),
                               subtitle: Text('${_date(d.date)}  ${d.note}'),
                               trailing: Text(
